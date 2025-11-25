@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wireframe - Registro e Inicio de sesión</title>
+  <style>
+    /* ESTILO SOLO DE WIREFRAME: BLANCO Y NEGRO */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1, h2 {
+      margin: 0 0 10px 0;
+      color: #000;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      border: 1px solid #999;
+      background-color: #fff;
+      padding: 20px;
+    }
+
+    .description {
+      font-size: 12px;
+      color: #555;
+      border: 1px dashed #999;
+      padding: 10px;
+      margin-bottom: 20px;
+    }
+
+    .layout {
+      display: flex;
+      gap: 20px;
+    }
+
+    .column {
+      flex: 1;
+      border: 1px solid #ccc;
+      padding: 15px;
+    }
+
+    .field-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 3px;
+      color: #000;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #000;
+      background-color: #fff;
+      font-size: 13px;
+    }
+
+    button {
+      margin-top: 10px;
+      cursor: default; /* es solo wireframe, no botón real */
+    }
+
+    .note {
+      font-size: 11px;
+      color: #555;
+      border-top: 1px dotted #ccc;
+      margin-top: 10px;
+      padding-top: 5px;
+    }
+
+    .json-box {
+      margin-top: 10px;
+      border: 1px dashed #999;
+      background-color: #fafafa;
+      padding: 8px;
+      font-family: "Courier New", monospace;
+      font-size: 11px;
+      white-space: pre-wrap;
+      color: #333;
+    }
+
+    .json-title {
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>HU001 – Registro e inicio de sesión</h1>
+    <div class="description">
+      <strong>Descripción:</strong><br>
+      Como estudiante o administrador, quiero registrarme e iniciar sesión con mis credenciales institucionales,
+      para acceder al sistema según mi rol.
+    </div>
+
+    <div class="layout">
+      <!-- COLUMNA REGISTRO -->
+      <section class="column">
+        <h2>Registro de usuario</h2>
+
+        <div class="field-group">
+          <label for="nombre">Nombre completo*</label>
+          <input id="nombre" type="text" placeholder="Nombre y apellidos" />
+        </div>
+
+        <div class="field-group">
+          <label for="correo">Correo institucional*</label>
+          <input id="correo" type="email" placeholder="usuario@institucion.edu.co" />
+        </div>
+
+        <div class="field-group">
+          <label for="contrasena">Contraseña*</label>
+          <input id="contrasena" type="password" placeholder="********" />
+        </div>
+
+        <div class="field-group">
+          <label for="rol">Rol*</label>
+          <select id="rol">
+            <option>Estudiante (por defecto)</option>
+            <option>Administrador</option>
+          </select>
+        </div>
+
+        <button>Registrar (wireframe)</button>
+
+        <div class="note">
+          • Todos los campos son obligatorios.<br>
+          • Validar que el correo termine en <code>@institucion.edu.co</code>.<br>
+          • Verificar si el correo ya está registrado.<br>
+          • La contraseña debe tener mínimo 8 caracteres y se almacena cifrada en BD.
+        </div>
+
+        <!-- CAJA PARA EJEMPLOS DE RESPUESTAS JSON DEL REGISTRO -->
+        <div class="json-box">
+          <div class="json-title">Ejemplos de respuesta (Registro):</div>
+          <code>
+{ "status": 400, "message": "Debe ingresar un correo institucional válido" }
+
+{ "status": 400, "message": "Usuario ya registrado" }
+
+{ "status": 400, "message": "La contraseña debe tener al menos 8 caracteres" }
+          </code>
+        </div>
+      </section>
+
+      <!-- COLUMNA INICIO DE SESIÓN -->
+      <section class="column">
+        <h2>Inicio de sesión</h2>
+
+        <div class="field-group">
+          <label for="login-correo">Correo institucional*</label>
+          <input id="login-correo" type="email" placeholder="usuario@institucion.edu.co" />
+        </div>
+
+        <div class="field-group">
+          <label for="login-contrasena">Contraseña*</label>
+          <input id="login-contrasena" type="password" placeholder="********" />
+        </div>
+
+        <button>Iniciar sesión (wireframe)</button>
+
+        <div class="note">
+          • Si las credenciales son correctas, mostrar mensaje de éxito y rol.<br>
+          • Si las credenciales son incorrectas, mostrar mensaje de error.
+        </div>
+
+        <!-- CAJA PARA EJEMPLOS DE RESPUESTAS JSON DEL LOGIN -->
+        <div class="json-box">
+          <div class="json-title">Ejemplos de respuesta (Inicio de sesión):</div>
+          <code>
+{ 
+  "status": 200, 
+  "message": "Inicio de sesión exitoso", 
+  "data": { "rol": "estudiante" } 
+}
+
+{ "status": 401, "message": "Credenciales incorrectas" }
+          </code>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

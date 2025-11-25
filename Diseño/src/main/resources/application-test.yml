@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: equipos-deportivos-api-test
+  
+  # Configuración MongoDB Embebido para pruebas
+  data:
+    mongodb:
+      host: localhost
+      port: 27017
+      database: equipos_deportivos_test
+  
+  # Configuración de Mail deshabilitada para pruebas
+  mail:
+    host: localhost
+    port: 1025
+    username: test@test.com
+    password: test
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# Configuración JWT para pruebas
+jwt:
+  secret: TestSecretKeyForJWT2024EquiposDeportivos256bitsTestingOnly
+  expiration: 86400000 # 24 horas
+
+# Configuración de la aplicación para pruebas
+app:
+  institutional:
+    email-domain: "@institucion.edu.co"
+  prestamos:
+    limite-por-usuario: 3
+    dias-prestamo-default: 7
+    dias-recordatorio: 1
+  sanciones:
+    dias-por-retraso: 2
+    sancion-maxima-dias: 30
+  reportes:
+    directorio-temporal: ${java.io.tmpdir}/reportes-equipos-test
+    formato-fecha: "dd/MM/yyyy HH:mm"
+
+# Logging más simple para pruebas
+logging:
+  level:
+    com.prestamos.equipos: INFO
+    org.springframework.data.mongodb: WARN
+    org.springframework.security: WARN
+  pattern:
+    console: "%d{HH:mm:ss} - %msg%n"
+
+# Actuator para monitoreo
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

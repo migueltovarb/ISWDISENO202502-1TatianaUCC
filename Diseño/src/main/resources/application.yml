@@ -1,0 +1,100 @@
+spring:
+  application:
+    name: equipos-deportivos-api
+  
+  # Configuración MongoDB
+  data:
+    mongodb:
+      uri: mongodb+srv://jennifertorresgo_db_user:DpO7owRunXGK1Vvl@cluster0.5guoyx7.mongodb.net/?appName=Cluster0
+      database: equipos_deportivos
+  
+  # Configuración de Mail para notificaciones
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:equipos.deportivos@institucion.edu.co}
+    password: ${MAIL_PASSWORD:your-app-password}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+        transport:
+          protocol: smtp
+  
+  # Configuración de archivos
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# Configuración JWT
+jwt:
+  secret: DpO7owRunXGK1VvlSecretKeyForJWT2024EquiposDeportivos256bits
+  expiration: 86400000 # 24 horas en milisegundos
+
+# Configuración Swagger/OpenAPI
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+  info:
+    title: API Sistema de Préstamo de Equipos Deportivos
+    description: API REST para la gestión de préstamos de equipos deportivos institucionales
+    version: 1.0.0
+    contact:
+      name: Equipo de Desarrollo
+      email: desarrollo@institucion.edu.co
+
+# Configuración de la aplicación
+app:
+  # Configuración de correo institucional
+  institutional:
+    email-domain: "@institucion.edu.co"
+  
+  # Configuración de préstamos
+  prestamos:
+    limite-por-usuario: 3
+    dias-prestamo-default: 7
+    dias-recordatorio: 1
+  
+  # Configuración de sanciones
+  sanciones:
+    dias-por-retraso: 2
+    sancion-maxima-dias: 30
+  
+  # Configuración de reportes
+  reportes:
+    directorio-temporal: ${java.io.tmpdir}/reportes-equipos
+    formato-fecha: "dd/MM/yyyy HH:mm"
+
+# Configuración de logging
+logging:
+  level:
+    com.prestamos.equipos: DEBUG
+    org.springframework.data.mongodb: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
+    root: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Configuración de actuator para monitoreo
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized

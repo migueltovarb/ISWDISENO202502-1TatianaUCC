@@ -1,0 +1,269 @@
+╔══════════════════════════════════════════════════════════════════════════════════════╗
+║                    ARQUITECTURA DEL SISTEMA - VISTA COMPLETA                         ║
+╚══════════════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│                                    CLIENTES                                          │
+│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐         │
+│  │  Navegador  │    │  Postman    │    │  App Móvil  │    │    curl     │         │
+│  │   Web       │    │  /Insomnia  │    │   (futuro)  │    │  (testing)  │         │
+│  └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘         │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        │ HTTP/REST + JSON
+                                        │ Authorization: Bearer {JWT}
+                                        ▼
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│                              SPRING BOOT APPLICATION                                 │
+│                                                                                      │
+│  ┌────────────────────────────────────────────────────────────────────────────────┐ │
+│  │                          SECURITY LAYER                                        │ │
+│  │  ┌──────────────────────┐  ┌──────────────────────┐  ┌────────────────────┐  │ │
+│  │  │ JwtAuthentication    │  │   SecurityConfig     │  │     JwtUtil        │  │ │
+│  │  │     Filter           │→ │  - CSRF disabled     │  │  - Generate token  │  │ │
+│  │  │  - Validate token    │  │  - Stateless         │  │  - Validate token  │  │ │
+│  │  │  - Extract userId    │  │  - @PreAuthorize     │  │  - Extract claims  │  │ │
+│  │  │  - Set Authentication│  │                      │  │                    │  │ │
+│  │  └──────────────────────┘  └──────────────────────┘  └────────────────────┘  │ │
+│  └────────────────────────────────────────────────────────────────────────────────┘ │
+│                                        │                                             │
+│  ┌────────────────────────────────────────────────────────────────────────────────┐ │
+│  │                        CONTROLLER LAYER (REST API)                             │ │
+│  │                                                                                │ │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │ │
+│  │  │    Auth      │  │   Usuario    │  │    Equipo    │  │   Reserva    │     │ │
+│  │  │  Controller  │  │  Controller  │  │  Controller  │  │  Controller  │     │ │
+│  │  │              │  │              │  │              │  │              │     │ │
+│  │  │ POST /auth/  │  │ GET /usuarios│  │ GET /equipos │  │ POST /reservas│    │ │
+│  │  │   register   │  │ PUT /usuarios│  │ POST /equipos│  │ DELETE /reservas│  │ │
+│  │  │ POST /auth/  │  │ DELETE /...  │  │ GET /disponibles│ GET /mis-reservas│ │ │
+│  │  │   login      │  │              │  │              │  │              │     │ │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘     │ │
+│  │                                                                                │ │
+│  │  ┌──────────────┐                                                             │ │
+│  │  │   Prestamo   │                                                             │ │
+│  │  │  Controller  │                                                             │ │
+│  │  │              │                                                             │ │
+│  │  │ POST /prestamos                                                            │ │
+│  │  │ POST /prestamos/{id}/devolucion                                            │ │
+│  │  │ GET /prestamos/activos                                                     │ │
+│  │  │ GET /prestamos/mis-prestamos                                               │ │
+│  │  └──────────────┘                                                             │ │
+│  └────────────────────────────────────────────────────────────────────────────────┘ │
+│                                        │                                             │
+│                                        │ Calls                                       │
+│                                        ▼                                             │
+│  ┌────────────────────────────────────────────────────────────────────────────────┐ │
+│  │                          SERVICE LAYER (Business Logic)                        │ │
+│  │                                                                                │ │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │ │
+│  │  │    Auth      │  │   Usuario    │  │    Equipo    │  │   Reserva    │     │ │
+│  │  │   Service    │  │   Service    │  │   Service    │  │   Service    │     │ │
+│  │  │              │  │              │  │              │  │              │     │ │
+│  │  │ - register() │  │ - obtenerTodos│ - crear()    │  │ - crear()    │     │ │
+│  │  │ - login()    │  │ - actualizar()│ - obtenerDisp│  │ - cancelar() │     │ │
+│  │  │ - generateJWT│  │ - eliminar() │  │ - reducirDisp│ @Transactional│     │ │
+│  │  │              │  │              │  │ - aumentarDisp│              │     │ │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘     │ │
+│  │                                                                                │ │
+│  │  ┌──────────────┐                                                             │ │
+│  │  │   Prestamo   │                                                             │ │
+│  │  │   Service    │                                                             │ │
+│  │  │              │                                                             │ │
+│  │  │ - crear() @Transactional                                                   │ │
+│  │  │ - registrarDevolucion() @Transactional                                     │ │
+│  │  │ - obtenerActivos()                                                         │ │
+│  │  │ - obtenerPorUsuario()                                                      │ │
+│  │  └──────────────┘                                                             │ │
+│  └────────────────────────────────────────────────────────────────────────────────┘ │
+│                                        │                                             │
+│                                        │ Uses                                        │
+│                                        ▼                                             │
+│  ┌────────────────────────────────────────────────────────────────────────────────┐ │
+│  │                      REPOSITORY LAYER (Data Access)                            │ │
+│  │                                                                                │ │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │ │
+│  │  │   Usuario    │  │    Equipo    │  │   Reserva    │  │   Prestamo   │     │ │
+│  │  │  Repository  │  │  Repository  │  │  Repository  │  │  Repository  │     │ │
+│  │  │              │  │              │  │              │  │              │     │ │
+│  │  │ extends      │  │ extends      │  │ extends      │  │ extends      │     │ │
+│  │  │ MongoRepository│ MongoRepository│ MongoRepository│ MongoRepository│     │ │
+│  │  │              │  │              │  │              │  │              │     │ │
+│  │  │ - findByEmail│  │ - findByEstado│ - findByUsuario│ - findByEstado│     │ │
+│  │  │ - findByRol  │  │ - findByCateg│  │ - findByEstado│ - findByUsuario│   │ │
+│  │  │ - existsByEmail│              │  │              │  │              │     │ │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘     │ │
+│  └────────────────────────────────────────────────────────────────────────────────┘ │
+│                                        │                                             │
+│  ┌────────────────────────────────────────────────────────────────────────────────┐ │
+│  │                      EXCEPTION HANDLER (Global)                                │ │
+│  │  ┌──────────────────────────────────────────────────────────────────────────┐ │ │
+│  │  │  GlobalExceptionHandler                                                  │ │ │
+│  │  │  - RuntimeException → 400 Bad Request                                    │ │ │
+│  │  │  - MethodArgumentNotValidException → 400 with field errors               │ │ │
+│  │  │  - Returns: { status, message, timestamp }                               │ │ │
+│  │  └──────────────────────────────────────────────────────────────────────────┘ │ │
+│  └────────────────────────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+                                        │
+                                        │ MongoDB Driver
+                                        ▼
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│                              MONGODB ATLAS (Cloud)                                   │
+│                                                                                      │
+│  ┌────────────────┐  ┌────────────────┐  ┌────────────────┐  ┌────────────────┐   │
+│  │   usuarios     │  │    equipos     │  │    reservas    │  │   prestamos    │   │
+│  │                │  │                │  │                │  │                │   │
+│  │ - _id          │  │ - _id          │  │ - _id          │  │ - _id          │   │
+│  │ - email ⚡     │  │ - nombre       │  │ - usuarioId ⚡ │  │ - usuarioId ⚡ │   │
+│  │ - nombre       │  │ - categoria    │  │ - fechaReserva │  │ - encargadoId  │   │
+│  │ - passwordHash │  │ - estado ⚡    │  │ - fechaInicio  │  │ - reservaId    │   │
+│  │ - rol ⚡       │  │ - cantidadDisp │  │ - fechaFin     │  │ - fechaPrestamo│   │
+│  │ - activo       │  │ - cantidadTotal│  │ - items[]      │  │ - fechaDevEsp  │   │
+│  │ - sancionado   │  │ - ubicacion    │  │ - estado ⚡    │  │ - fechaDevReal │   │
+│  │ - fechaRegistro│  │                │  │                │  │ - items[]      │   │
+│  │                │  │                │  │                │  │ - estado ⚡    │   │
+│  └────────────────┘  └────────────────┘  └────────────────┘  └────────────────┘   │
+│                                                                                      │
+│  ⚡ = Indexed field                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════════════╗
+║                              FLUJO DE AUTENTICACIÓN                                  ║
+╚══════════════════════════════════════════════════════════════════════════════════════╝
+
+1. REGISTRO/LOGIN
+   Cliente → POST /api/auth/register → AuthController → AuthService
+                                                            │
+                                                            ├─ Validate email unique
+                                                            ├─ Hash password (BCrypt)
+                                                            ├─ Save to MongoDB
+                                                            ├─ Generate JWT token
+                                                            └─ Return AuthResponse
+
+2. REQUEST AUTENTICADO
+   Cliente → GET /api/equipos (Header: Authorization: Bearer {token})
+                │
+                ├─ JwtAuthenticationFilter
+                │    ├─ Extract token from header
+                │    ├─ Validate token
+                │    ├─ Extract userId and rol
+                │    └─ Set Authentication in SecurityContext
+                │
+                ├─ EquipoController
+                │    └─ @PreAuthorize checks rol
+                │
+                ├─ EquipoService
+                │    └─ Business logic
+                │
+                └─ EquipoRepository → MongoDB
+
+
+╔══════════════════════════════════════════════════════════════════════════════════════╗
+║                         FLUJO DE PRÉSTAMO COMPLETO                                   ║
+╚══════════════════════════════════════════════════════════════════════════════════════╝
+
+1. ESTUDIANTE CREA RESERVA
+   POST /api/reservas
+   │
+   ├─ ReservaController
+   ├─ ReservaService.crear()
+   │   ├─ Validate usuario no sancionado
+   │   ├─ Validate fechas
+   │   ├─ Check disponibilidad equipos
+   │   └─ Save reserva (estado: PENDIENTE)
+   └─ Return reserva
+
+2. ENCARGADO CREA PRÉSTAMO
+   POST /api/prestamos (con reservaId)
+   │
+   ├─ PrestamoController
+   ├─ PrestamoService.crear() @Transactional
+   │   ├─ Validate usuario no sancionado
+   │   ├─ Validate reserva PENDIENTE
+   │   ├─ For each item:
+   │   │   └─ EquipoService.reducirDisponibilidad()
+   │   │       ├─ Check disponibilidad
+   │   │       ├─ Reduce cantidadDisponible
+   │   │       └─ Update estado if needed
+   │   ├─ Save prestamo (estado: ACTIVO)
+   │   └─ ReservaService.marcarComoConvertida()
+   └─ Return prestamo
+
+3. ENCARGADO REGISTRA DEVOLUCIÓN
+   POST /api/prestamos/{id}/devolucion
+   │
+   ├─ PrestamoController
+   ├─ PrestamoService.registrarDevolucion() @Transactional
+   │   ├─ Validate prestamo ACTIVO
+   │   ├─ For each item:
+   │   │   └─ EquipoService.aumentarDisponibilidad()
+   │   │       ├─ Increase cantidadDisponible
+   │   │       └─ Update estado to DISPONIBLE
+   │   ├─ Set fechaDevolucionReal
+   │   ├─ Determine estado:
+   │   │   ├─ If late → ATRASADO
+   │   │   └─ Else → DEVUELTO
+   │   └─ Save prestamo
+   └─ Return prestamo
+
+
+╔══════════════════════════════════════════════════════════════════════════════════════╗
+║                            ROLES Y PERMISOS                                          ║
+╚══════════════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────┬──────────────┬──────────────┬──────────────────┐
+│     OPERACIÓN       │  ESTUDIANTE  │  ENCARGADO   │  ADMINISTRADOR   │
+├─────────────────────┼──────────────┼──────────────┼──────────────────┤
+│ Registrarse/Login   │      ✓       │      ✓       │        ✓         │
+│ Ver equipos         │      ✓       │      ✓       │        ✓         │
+│ Crear reserva       │      ✓       │      ✓       │        ✓         │
+│ Cancelar reserva    │   ✓ (propia) │      ✓       │        ✓         │
+│ Ver mi historial    │      ✓       │      ✓       │        ✓         │
+├─────────────────────┼──────────────┼──────────────┼──────────────────┤
+│ Crear equipo        │      ✗       │      ✓       │        ✓         │
+│ Actualizar equipo   │      ✗       │      ✓       │        ✓         │
+│ Crear préstamo      │      ✗       │      ✓       │        ✓         │
+│ Registrar devolución│      ✗       │      ✓       │        ✓         │
+│ Ver todos préstamos │      ✗       │      ✓       │        ✓         │
+├─────────────────────┼──────────────┼──────────────┼──────────────────┤
+│ Administrar usuarios│      ✗       │      ✗       │        ✓         │
+│ Cambiar roles       │      ✗       │      ✗       │        ✓         │
+│ Eliminar equipo     │      ✗       │      ✗       │        ✓         │
+└─────────────────────┴──────────────┴──────────────┴──────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════════════╗
+║                         ESTADOS Y TRANSICIONES                                       ║
+╚══════════════════════════════════════════════════════════════════════════════════════╝
+
+RESERVA:
+  PENDIENTE ──┬─→ CANCELADA (usuario cancela)
+              ├─→ CONVERTIDA (se crea préstamo)
+              └─→ EXPIRADA (pasa fecha sin convertir)
+
+PRESTAMO:
+  ACTIVO ──┬─→ DEVUELTO (devolución a tiempo)
+           └─→ ATRASADO (devolución tardía)
+
+EQUIPO:
+  DISPONIBLE ←→ PRESTADO (según cantidadDisponible)
+       │
+       ├─→ EN_MANTENIMIENTO (manual)
+       └─→ DADO_DE_BAJA (manual)
+
+
+╔══════════════════════════════════════════════════════════════════════════════════════╗
+║                              TECNOLOGÍAS                                             ║
+╚══════════════════════════════════════════════════════════════════════════════════════╝
+
+Backend:        Spring Boot 3.2.0 + Java 17
+Database:       MongoDB Atlas (Cloud)
+Security:       Spring Security + JWT (jjwt 0.12.3)
+Validation:     Jakarta Validation
+Build Tool:     Maven
+Password Hash:  BCrypt
+Architecture:   Layered (Controller → Service → Repository → MongoDB)
+API Style:      REST (JSON)
+Session:        Stateless (JWT)
